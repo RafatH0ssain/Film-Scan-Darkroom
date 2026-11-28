@@ -22,6 +22,24 @@ python -m venv .venv
 It opens in your browser and lists the rolls from both scanners. Exports go into a `positives`
 folder in the roll, or wherever `export.folder` in `config.yaml` points.
 
+### On Linux
+
+Same steps. On Ubuntu, `venv` needs one package first:
+
+```bash
+sudo apt install python3-venv
+```
+
+RAW and HEIF decoding come in the rawpy and pillow-heif wheels, so nothing else is needed. On a
+headless server it only listens on `127.0.0.1`, so I reach it over an SSH tunnel and open
+<http://127.0.0.1:8001/> on the Mac:
+
+```bash
+ssh -L 8001:127.0.0.1:8001 tuf
+```
+
+`python packaging/build_app.py` builds a Linux folder and zip the same way it builds the Mac app.
+
 ## Licence
 
 MIT. Packaged builds are GPL v2 because of pillow-heif, see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
