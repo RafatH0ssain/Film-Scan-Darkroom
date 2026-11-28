@@ -19,6 +19,10 @@ datas = [
     (str(REPO / "src" / "fsd" / "app" / "static"), "fsd/app/static"),
     # Seeds the user's config on first launch, comments and all.
     (str(REPO / "config.example.yaml"), "."),
+    # Attribution for the native libraries this bundle carries. The binary is
+    # GPL v2 because of libx265, and cannot be handed on without these.
+    (str(REPO / "THIRD-PARTY-NOTICES.md"), "."),
+    (str(REPO / "licenses"), "licenses"),
 ]
 
 # Native extensions PyInstaller cannot always see through. rawpy carries

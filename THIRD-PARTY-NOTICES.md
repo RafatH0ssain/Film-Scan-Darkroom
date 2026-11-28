@@ -5,7 +5,8 @@ checkout distributes none of them — pip fetches them from PyPI — so this
 matters only if you hand someone a built `.app`, `.exe` or Linux folder.
 
 This list is checked by `packaging/build_app.py`, which refuses to finish if
-the build contains a native library not named here. That keeps it honest when
+a macOS or Linux build contains a native library not named here, or is
+missing this file or `licenses/`. That keeps it honest when
 a dependency quietly adds one.
 
 > **Not legal advice.** Verify the terms yourself before distributing binaries.
@@ -45,7 +46,7 @@ distribution. In practice each is a public URL, listed here and in
 
 | Library | Licence | Source |
 |---|---|---|
-| **libx265** | **GPL v2** | https://bitbucket.org/multicoreware/x265_git |
+| **libx265** | **GPL v2** | https://github.com/Multicorewareinc/x265 |
 | libheif | LGPL v3 | https://github.com/strukturag/libheif |
 | libde265 | LGPL v3 | https://github.com/strukturag/libde265 |
 | libraw | LGPL v2.1 / CDDL 1.0 | https://www.libraw.org/download — full text in `licenses/LibRaw-LICENSE.txt` |

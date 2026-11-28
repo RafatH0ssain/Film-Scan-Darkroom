@@ -12,6 +12,7 @@ PyInstaller is a build tool, so it is deliberately not in requirements.txt.
 from __future__ import annotations
 
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -24,6 +25,51 @@ REPO = Path(__file__).resolve().parent.parent
 SPEC = REPO / "packaging" / "fsd.spec"
 DIST = REPO / "dist"
 APP_NAME = "Film Scan Darkroom"
+
+
+#: Native libraries THIRD-PARTY-NOTICES.md accounts for.
+#:
+#: Checked after every build. A dependency that quietly starts bundling
+#: something new shows up here as a failure rather than as an undocumented
+#: library in someone else's download.
+NOTICED_LIBRARIES = {
+    # Every platform.
+    "libavif", "libcrypto", "libde265", "libheif", "libjasper", "libjpeg",
+    "liblcms2", "liblzma", "libmpdec", "libopenjp2", "libraw_r", "libsharpyuv",
+    "libssl", "libtiff", "libwebp", "libwebpdemux", "libwebpmux", "libx265",
+    "libxau", "libxcb", "libz", "libpython", "libpython3", "python",
+    # Linux only: the manylinux wheels and the system Python.
+    "libstdc++", "libgcc_s", "libgomp", "libmvec", "libscipy_openblas64_",
+    "libfreetype", "libharfbuzz", "libpng16", "libbrotlicommon", "libbrotlidec",
+    "libbz2", "libexpat", "libffi", "libuuid", "libzstd",
+}
+
+
+def _library_stem(name: str) -> str:
+    """'libwebpmux.3.dylib' -> 'libwebpmux', 'libheif-e72ea93c.so.1' -> 'libheif'.
+
+    The hash is the one auditwheel adds to every library a Linux wheel vendors.
+    """
+    return re.sub(r"-[0-9a-f]{8}$", "", name.split(".")[0].lower())
+
+
+def audit_notices(root: Path) -> list[str]:
+    """Native libraries in the build that the notices do not mention."""
+    seen = set()
+    for path in root.rglob("*"):
+        if not path.is_file() or path.is_symlink():
+            continue
+        # Linux libraries carry their version after the suffix: libz.so.1.
+        if path.suffix not in (".dylib", ".dll") and ".so" not in path.suffixes:
+            continue
+        # Python extension modules, not standalone libraries: the stdlib's are
+        # covered by the PSF licence and a package's own by that package.
+        if ".cpython-" in path.name or ".abi3." in path.name:
+            continue
+        stem = _library_stem(path.name)
+        if stem and stem not in NOTICED_LIBRARIES and not stem.startswith("_"):
+            seen.add(path.name)
+    return sorted(seen)
 
 
 def check_toolchain() -> None:
@@ -80,6 +126,32 @@ def main() -> int:
     built = DIST / (f"{APP_NAME}.app" if sys.platform == "darwin" else APP_NAME)
     if not built.exists():
         sys.exit(f"Build reported success but {built} is missing.")
+
+    # Compliance material has to be *in* the bundle, not just in the repo. A
+    # build that quietly stops shipping it cannot legally be handed to anyone.
+    required = [
+        "THIRD-PARTY-NOTICES.md",
+        "pillow-heif-BUNDLED-LICENSES.txt",
+        "LibRaw-LICENSE.txt",
+    ]
+    missing = [name for name in required if not list(built.rglob(name))]
+    if missing:
+        sys.exit(
+            f"\nRefusing to finish: {', '.join(missing)} not in the bundle.\n"
+            "The GPL and LGPL components here cannot be redistributed without them."
+        )
+
+    # lazy: Windows builds carry DLLs (MSVC runtime, python3xx.dll, MinGW) never
+    # checked against the notices, so the audit only runs where it has been
+    # verified. Add those to NOTICED_LIBRARIES after a Windows build to extend it.
+    undocumented = audit_notices(built) if sys.platform != "win32" else []
+    if undocumented:
+        for name in undocumented[:20]:
+            print(f"  {name}", file=sys.stderr)
+        sys.exit(
+            f"\nRefusing to finish: {len(undocumented)} native librar(y/ies) above are "
+            "not in\nTHIRD-PARTY-NOTICES.md. Check their licences, add them, and rebuild."
+        )
 
     # Skip symlinks: PyInstaller points Contents/Resources at the files in
     # Contents/Frameworks, and following those counts the same bytes twice.

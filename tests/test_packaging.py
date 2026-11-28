@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import importlib.util
 
+import pytest
+
 from fsd.paths import REPO_ROOT
 
 
@@ -43,3 +45,41 @@ def test_entry_runs_server_main(monkeypatch):
 
     assert module.run() == 0
     assert called == [True]
+
+
+@pytest.fixture(scope="module")
+def build_app():
+    module_spec = importlib.util.spec_from_file_location(
+        "build_app", REPO_ROOT / "packaging" / "build_app.py"
+    )
+    module = importlib.util.module_from_spec(module_spec)
+    module_spec.loader.exec_module(module)
+    return module
+
+
+def test_spec_bundles_the_licence_notices():
+    """The binary is GPL v2; shipping it without these is not allowed."""
+    spec = _spec()
+    assert "THIRD-PARTY-NOTICES.md" in spec
+    assert '"licenses"' in spec
+    for name in ("pillow-heif-BUNDLED-LICENSES.txt", "LibRaw-LICENSE.txt"):
+        assert (REPO_ROOT / "licenses" / name).is_file(), f"licenses/{name} is missing"
+
+
+def test_notice_audit_sees_versioned_linux_libraries(build_app, tmp_path):
+    """Linux wheels name libraries 'libfoo-<hash>.so.1.2', not 'libfoo.so'."""
+    for name in (
+        "libheif-e72ea93c.so.1.23.6",
+        "libstdc++.so.6",
+        "libpython3.14.so.1.0",
+        "_rawpy.cpython-314-x86_64-linux-gnu.so",
+        "libreadline.so.8",
+    ):
+        (tmp_path / name).write_bytes(b"")
+    assert build_app.audit_notices(tmp_path) == ["libreadline.so.8"]
+
+
+def test_notice_audit_sees_macos_libraries(build_app, tmp_path):
+    for name in ("libwebpmux.3.dylib", "libmystery.1.dylib"):
+        (tmp_path / name).write_bytes(b"")
+    assert build_app.audit_notices(tmp_path) == ["libmystery.1.dylib"]
