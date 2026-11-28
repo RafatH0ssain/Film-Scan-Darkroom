@@ -45,7 +45,9 @@ def archive(built: Path, version: str) -> Path:
     ``shutil.make_archive``: an .app is full of symlinks, and a zip that
     resolves them into copies is both much larger and no longer a valid bundle.
     """
-    system = {"darwin": "macOS", "win32": "Windows", "linux": "Linux"}.get(sys.platform, sys.platform)
+    system = {"darwin": "macOS", "win32": "Windows", "linux": "Linux"}.get(
+        sys.platform, sys.platform
+    )
     arch = platform.machine()
     out = DIST / f"{APP_NAME.replace(' ', '-')}-{version}-{system}-{arch}.zip"
     out.unlink(missing_ok=True)

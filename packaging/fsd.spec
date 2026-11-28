@@ -46,8 +46,9 @@ analysis = Analysis(                             # noqa: F821
     hiddenimports=hiddenimports,
     hookspath=[],
     runtime_hooks=[],
-    # Nothing here is needed at runtime, and each drags in a lot.
-    excludes=["tkinter", "matplotlib", "pytest", "IPython", "PySide6", "PyQt5"],
+    # Nothing here is needed at runtime, and each drags in a lot. readline
+    # pulls GPL v3 libreadline into a Linux build for a prompt nobody types at.
+    excludes=["tkinter", "matplotlib", "pytest", "IPython", "PySide6", "PyQt5", "readline"],
     noarchive=False,
 )
 
