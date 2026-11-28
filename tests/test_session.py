@@ -142,6 +142,23 @@ def test_edit_persists_across_reopen(tmp_path, make_session):
     assert frame["settings"]["film"]["contrast"] == 2.0
 
 
+def test_partial_film_edits_keep_each_other(tmp_path, make_session):
+    """The UI sends one slider at a time; each must not wipe the others."""
+    roll_dir = _make_roll(tmp_path, (1,))
+    session = make_session(roll_dir)
+    session.open(roll_dir)
+    assert session.wait_idle(20)
+
+    session.edit(1, {"film": {"exposure": 1.3}, "sharpen": {"amount": 1.0}})
+    session.edit(1, {"film": {"mode": "color"}})
+    frame = session.edit(1, {"sharpen": {"radius": 2.0}})
+
+    assert frame["settings"]["film"]["exposure"] == 1.3
+    assert frame["settings"]["film"]["mode"] == "color"
+    assert frame["settings"]["sharpen"]["amount"] == 1.0
+    assert frame["settings"]["sharpen"]["radius"] == 2.0
+
+
 def test_apply_to_all(tmp_path, make_session):
     roll_dir = _make_roll(tmp_path, (1, 2, 3))
     session = make_session(roll_dir)

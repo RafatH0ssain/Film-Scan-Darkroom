@@ -381,7 +381,11 @@ class Session:
                 edit = FrameEdit(source=self._source_name(n))
                 self._edits.frames[n] = edit
             for key, value in changes.items():
-                if key in _USER_FIELDS:
+                if key in ("film", "sharpen") and isinstance(value, dict):
+                    # The UI sends one slider at a time: merge, or switching
+                    # to colour would wipe the exposure set a moment before.
+                    edit.user[key] = {**(edit.user.get(key) or {}), **value}
+                elif key in _USER_FIELDS:
                     edit.user[key] = value
             save(self._roll.path, self._edits)
         return self._frame_state(n)
