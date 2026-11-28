@@ -53,7 +53,7 @@ def user_data_dir() -> Path:
 
     Documents rather than Application Support or AppData: this is a scanning
     tool, the captures are the point, and a folder nobody can find is a folder
-    nobody puts their negatives in. Same shape on Windows and macOS.
+    nobody puts their negatives in. Same shape on Windows, macOS and Linux.
     """
     if is_frozen():
         return Path.home() / "Documents" / APP_DIR_NAME

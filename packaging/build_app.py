@@ -3,7 +3,8 @@
     python packaging/build_app.py
 
 Produces ``dist/Film Scan Darkroom.app`` on macOS and
-``dist/Film Scan Darkroom/`` with an ``.exe`` inside on Windows.
+``dist/Film Scan Darkroom/`` with an ``.exe`` inside on Windows, or a plain
+executable inside on Linux.
 
 PyInstaller is a build tool, so it is deliberately not in requirements.txt.
 """
@@ -44,7 +45,7 @@ def archive(built: Path, version: str) -> Path:
     ``shutil.make_archive``: an .app is full of symlinks, and a zip that
     resolves them into copies is both much larger and no longer a valid bundle.
     """
-    system = {"darwin": "macOS", "win32": "Windows"}.get(sys.platform, sys.platform)
+    system = {"darwin": "macOS", "win32": "Windows", "linux": "Linux"}.get(sys.platform, sys.platform)
     arch = platform.machine()
     out = DIST / f"{APP_NAME.replace(' ', '-')}-{version}-{system}-{arch}.zip"
     out.unlink(missing_ok=True)
