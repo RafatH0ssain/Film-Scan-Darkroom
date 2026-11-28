@@ -13,14 +13,16 @@ It never changes the original scans.
 
 ## Running it
 
+Works on macOS, Linux and Windows, with Python 3.10 to 3.14.
+
 ```bash
 python -m venv .venv
 .venv/bin/pip install -r requirements.txt -e .
 .venv/bin/film-scan-darkroom
 ```
 
-It opens in your browser and lists the rolls from both scanners. Exports go into a `positives`
-folder in the roll, or wherever `export.folder` in `config.yaml` points.
+Then open <http://127.0.0.1:8001/>. It lists the rolls from both scanners. Exports go into a
+`positives` folder in the roll, or wherever `export.folder` in `config.yaml` points.
 
 ### On Linux
 
@@ -30,13 +32,19 @@ Same steps. On Ubuntu, `venv` needs one package first:
 sudo apt install python3-venv
 ```
 
-RAW and HEIF decoding come in the rawpy and pillow-heif wheels, so nothing else is needed. On a
-headless server it only listens on `127.0.0.1`, so I reach it over an SSH tunnel and open
-<http://127.0.0.1:8001/> on the Mac:
+RAW (CR3) and HEIF decoding come inside the rawpy and pillow-heif wheels, so nothing else is
+needed. Open in Photos is Mac only, so that button is hidden.
+
+I run it on a headless server. It only listens on `127.0.0.1`, so from the Mac I go through an
+SSH tunnel and open <http://127.0.0.1:8001/>:
 
 ```bash
 ssh -L 8001:127.0.0.1:8001 tuf
 ```
+
+`--host 0.0.0.0` makes it reachable directly, over Tailscale or the LAN (the LAN also needs a
+firewall rule for port 8001). It has no login and it can write to your rolls, so only do that on
+a network you trust.
 
 `python packaging/build_app.py` builds a Linux folder and zip the same way it builds the Mac app.
 

@@ -18,7 +18,8 @@ testing old code and blaming new code.
 film-scan-darkroom
 ```
 
-Then **Cmd+Shift+R** (**Ctrl+Shift+R** on Windows) at <http://127.0.0.1:8001/>.
+Then **Cmd+Shift+R** (**Ctrl+Shift+R** on Windows and Linux) at <http://127.0.0.1:8001/>.
+On a headless Linux box, open it through the SSH tunnel from the README.
 
 Use the `Example Roll` from a fresh packaged launch, or one of your own rolls,
 for sections 1–13. Sections 14–15 need real scans from both scanners.
@@ -166,6 +167,8 @@ a repeat export writes a numbered duplicate.
   it: Apple Photos opens with that positive ready for blemish cleanup.
 - Edit in Photos, then check Darkroom's file and the original scan: neither
   changed. Photos kept its own copy.
+
+On Windows and Linux the button is hidden.
 
 ❌ **Report if:** the button appears off macOS, the wrong image opens, or
 Photos edits reach back into the roll.

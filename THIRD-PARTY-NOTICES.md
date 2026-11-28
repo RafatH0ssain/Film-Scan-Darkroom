@@ -2,7 +2,7 @@
 
 The packaged app bundles the native libraries below. Running from a source
 checkout distributes none of them — pip fetches them from PyPI — so this
-matters only if you hand someone a built `.app` or `.exe`.
+matters only if you hand someone a built `.app`, `.exe` or Linux folder.
 
 This list is checked by `packaging/build_app.py`, which refuses to finish if
 the build contains a native library not named here. That keeps it honest when
@@ -14,7 +14,7 @@ a dependency quietly adds one.
 
 ## Licence of the packaged binary: **GPL v2**
 
-The source in this repository stays MIT. **A built `.app` or `.exe` does not.**
+The source in this repository stays MIT. **A built `.app`, `.exe` or Linux folder does not.**
 
 It bundles pillow-heif's binary wheel, and upstream states the position
 plainly in `licenses/pillow-heif-BUNDLED-LICENSES.txt`:
@@ -74,6 +74,27 @@ libx265.
 | libcrypto, libssl (OpenSSL 3) | Apache-2.0 | Python |
 | libXau, libxcb | MIT | X11 client libraries |
 | CPython runtime | PSF License | the interpreter itself |
+
+A Linux build also carries what the manylinux wheels and the system Python
+link against:
+
+| Library | Licence | Comes from |
+|---|---|---|
+| libstdc++, libgcc_s, libgomp | GPL v3 with the GCC Runtime Library Exception | rawpy, pillow-heif, Pillow, numpy |
+| libmvec | LGPL v2.1 (glibc) | pillow-heif (libx265) |
+| libscipy_openblas64 | BSD-3-Clause | numpy |
+| libfreetype | FreeType License | Pillow |
+| libharfbuzz | MIT | Pillow |
+| libpng16 | libpng licence | Pillow |
+| libbrotlicommon, libbrotlidec | MIT | Pillow |
+| libbz2 | bzip2 licence (BSD-style) | Python |
+| libexpat, libffi | MIT | Python |
+| libuuid | BSD-3-Clause | Python |
+| libzstd | BSD-3-Clause | Python, Pillow |
+
+The runtime exception means the GCC libraries add no GPL obligation. GNU
+readline would, under GPL v3, so `packaging/fsd.spec` leaves Python's
+`readline` module out.
 
 Pure-Python dependencies — numpy (BSD-3), Pillow (MIT-CMU), tifffile (BSD-3),
 rawpy (MIT), FastAPI, Starlette, uvicorn, pydantic, PyYAML — are permissively
