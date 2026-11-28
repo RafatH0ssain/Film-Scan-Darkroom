@@ -83,3 +83,24 @@ def test_notice_audit_sees_macos_libraries(build_app, tmp_path):
     for name in ("libwebpmux.3.dylib", "libmystery.1.dylib"):
         (tmp_path / name).write_bytes(b"")
     assert build_app.audit_notices(tmp_path) == ["libmystery.1.dylib"]
+
+
+def test_notice_audit_sees_windows_libraries(build_app, tmp_path):
+    """delvewheel names vendored DLLs 'libfoo-<32 hex>.dll', some with a
+    soname version in front of the hash: 'libx265-217-<hash>.dll'."""
+    for name in (
+        "libheif-4b43c3b67a78628d49f433321cfa382f.dll",
+        "libx265-217-2e0e7b68fcae2b35c80284fe8b149b78.dll",
+        "libstdc++-6-5a48b730593dccfc96ec866a41503db3.dll",
+        "msvcp140-a4c2229bdc2a2a630acdc095b4d86008.dll",
+        "raw_r.dll",
+        "VCOMP140.DLL",
+        "ucrtbase.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "python312.dll",
+        "libmystery-0-0123456789abcdef0123456789abcdef.dll",
+    ):
+        (tmp_path / name).write_bytes(b"")
+    assert build_app.audit_notices(tmp_path) == [
+        "libmystery-0-0123456789abcdef0123456789abcdef.dll"
+    ]

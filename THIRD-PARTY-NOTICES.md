@@ -5,9 +5,8 @@ checkout distributes none of them — pip fetches them from PyPI — so this
 matters only if you hand someone a built `.app`, `.exe` or Linux folder.
 
 This list is checked by `packaging/build_app.py`, which refuses to finish if
-a macOS or Linux build contains a native library not named here, or is
-missing this file or `licenses/`. That keeps it honest when
-a dependency quietly adds one.
+the build contains a native library not named here, or is missing this file
+or `licenses/`. That keeps it honest when a dependency quietly adds one.
 
 > **Not legal advice.** Verify the terms yourself before distributing binaries.
 > Licences are stated as understood at the time of writing and can change
@@ -96,6 +95,21 @@ link against:
 The runtime exception means the GCC libraries add no GPL obligation. GNU
 readline would, under GPL v3, so `packaging/fsd.spec` leaves Python's
 `readline` module out.
+
+A Windows build carries Microsoft's C runtimes and pillow-heif's MinGW runtime
+instead:
+
+| Library | Licence | Comes from |
+|---|---|---|
+| vcruntime140, vcruntime140_1, msvcp140, vcomp140 | Microsoft Visual C++ Redistributable (redistributable, not open source) | Python, numpy, rawpy |
+| ucrtbase, api-ms-win-* | Windows SDK Universal C Runtime (redistributable app-locally) | Python |
+| libstdc++-6, libgcc_s_seh-1 | GPL v3 with the GCC Runtime Library Exception | pillow-heif |
+| libwinpthread-1 | MIT and BSD | pillow-heif |
+| libffi-8 | MIT | Python |
+| python3, python312 | PSF License | the interpreter itself |
+
+LibRaw is `raw_r.dll` there; libheif, libde265, libx265, OpenSSL and OpenBLAS
+are the same libraries as above under Windows file names.
 
 Pure-Python dependencies — numpy (BSD-3), Pillow (MIT-CMU), tifffile (BSD-3),
 rawpy (MIT), FastAPI, Starlette, uvicorn, pydantic, PyYAML — are permissively

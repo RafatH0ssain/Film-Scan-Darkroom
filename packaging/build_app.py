@@ -42,15 +42,25 @@ NOTICED_LIBRARIES = {
     "libstdc++", "libgcc_s", "libgomp", "libmvec", "libscipy_openblas64_",
     "libfreetype", "libharfbuzz", "libpng16", "libbrotlicommon", "libbrotlidec",
     "libbz2", "libexpat", "libffi", "libuuid", "libzstd",
+    # Windows only: the MSVC and Universal C runtimes, MinGW's (pillow-heif),
+    # and LibRaw under rawpy's Windows name.
+    "vcruntime140", "vcruntime140_1", "msvcp140", "vcomp140", "ucrtbase",
+    "libgcc_s_seh", "libwinpthread", "raw_r",
 }
+
+#: Names that carry a version the set above cannot list ahead of time:
+#: python312.dll, and the api-ms-win-* forwarders of the Universal C runtime.
+NOTICED_PATTERN = re.compile(r"python3\d*|api-ms-win-[a-z0-9-]+")
 
 
 def _library_stem(name: str) -> str:
-    """'libwebpmux.3.dylib' -> 'libwebpmux', 'libheif-e72ea93c.so.1' -> 'libheif'.
+    """'libwebpmux.3.dylib' -> 'libwebpmux', 'libheif-e72ea93c.so.1' -> 'libheif',
+    'libx265-217-2e0e7b68fcae2b35c80284fe8b149b78.dll' -> 'libx265'.
 
-    The hash is the one auditwheel adds to every library a Linux wheel vendors.
+    The hash is the one auditwheel (8 hex) or delvewheel (32 hex) adds to every
+    library a wheel vendors; Windows names may put a version number before it.
     """
-    return re.sub(r"-[0-9a-f]{8}$", "", name.split(".")[0].lower())
+    return re.sub(r"(-\d+)?(-[0-9a-f]{8}|-[0-9a-f]{32})?$", "", name.split(".")[0].lower())
 
 
 def audit_notices(root: Path) -> list[str]:
@@ -67,7 +77,12 @@ def audit_notices(root: Path) -> list[str]:
         if ".cpython-" in path.name or ".abi3." in path.name:
             continue
         stem = _library_stem(path.name)
-        if stem and stem not in NOTICED_LIBRARIES and not stem.startswith("_"):
+        if (
+            stem
+            and stem not in NOTICED_LIBRARIES
+            and not NOTICED_PATTERN.fullmatch(stem)
+            and not stem.startswith("_")
+        ):
             seen.add(path.name)
     return sorted(seen)
 
@@ -141,10 +156,7 @@ def main() -> int:
             "The GPL and LGPL components here cannot be redistributed without them."
         )
 
-    # lazy: Windows builds carry DLLs (MSVC runtime, python3xx.dll, MinGW) never
-    # checked against the notices, so the audit only runs where it has been
-    # verified. Add those to NOTICED_LIBRARIES after a Windows build to extend it.
-    undocumented = audit_notices(built) if sys.platform != "win32" else []
+    undocumented = audit_notices(built)
     if undocumented:
         for name in undocumented[:20]:
             print(f"  {name}", file=sys.stderr)
