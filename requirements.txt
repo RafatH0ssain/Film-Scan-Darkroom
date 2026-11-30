@@ -14,8 +14,9 @@ numpy>=1.26,<3
 # Not OpenCV. Its wheel bundles a GPL-licensed FFmpeg -- x264, x265, aribb24 --
 # which is 49 MB of video codecs this project never calls and a copyleft
 # obligation on anything built from it. All it was doing here was JPEG coding,
-# a resize and a Scharr gradient.
-Pillow>=10.0,<13
+# a resize and a Scharr gradient. 13.0 fixes a batch of decoder CVEs and
+# needs Python 3.11.
+Pillow>=13.0,<14
 tifffile>=2024.1,<2027
 # EDSDK cannot decode CR3 so RAW
 # needs LibRaw. Ships as a wheel on Windows; no compiler required.

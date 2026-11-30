@@ -13,7 +13,7 @@ It never changes the original scans.
 
 ## Running it
 
-Works on macOS, Linux and Windows, with Python 3.10 to 3.14.
+Works on macOS, Linux and Windows, with Python 3.11 to 3.14.
 
 ```bash
 python -m venv .venv
